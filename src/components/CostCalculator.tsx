@@ -36,7 +36,7 @@ export type ScopeId = 'interior' | 'exterior' | 'ceiling' | 'combo';
 export type SurfaceCondition = 'fresh' | 'repaint';
 export type PaintTier = 'economy' | 'premium' | 'luxury' | 'specific';
 
-const CARPET_TO_WALL_RATIO = 2.72;
+const CARPET_TO_WALL_RATIO = 3.9;
 
 const SCOPE_OPTIONS: {
   id: ScopeId;
@@ -282,7 +282,7 @@ export function CostCalculator({
   const [scope, setScope] = useState<ScopeId>(() =>
     mapServiceIdToScope(initialServiceIds)
   );
-  const [carpetArea, setCarpetArea] = useState<number>(850);
+  const [areaInput, setAreaInput] = useState<string>('850');
   const [isCustomArea, setIsCustomArea] = useState<boolean>(false);
   const [surfaceCondition, setSurfaceCondition] =
     useState<SurfaceCondition>('repaint');
@@ -389,8 +389,12 @@ export function CostCalculator({
     }
   }
 
-  // Consistent 2.72x multiplier for both presets and custom input
-  const safeCarpet = Math.max(100, Math.min(25000, carpetArea || 100));
+  // Consistent 3.9x multiplier for both presets and custom input (never forces 100 while typing)
+  const parsedArea = parseInt(areaInput, 10);
+  const safeCarpet =
+    !Number.isNaN(parsedArea) && parsedArea > 0
+      ? Math.min(25000, parsedArea)
+      : 0;
   const paintableWallArea = Math.round(safeCarpet * CARPET_TO_WALL_RATIO);
   const ceilingArea = safeCarpet;
 
@@ -487,16 +491,22 @@ export function CostCalculator({
         : scope === 'combo'
         ? paintableWallArea + ceilingArea
         : paintableWallArea;
-    const requiredLitres = Math.max(
-      4,
-      Math.ceil(paintAreaForLitres / Math.max(15, coveragePerLitre))
-    );
+    const requiredLitres =
+      safeCarpet === 0
+        ? 0
+        : Math.max(
+            4,
+            Math.ceil(paintAreaForLitres / Math.max(15, coveragePerLitre))
+          );
 
-    const bucketPlan = computeEconomicalBucketPlan(
-      requiredLitres,
-      paintTier === 'specific' ? selectedSpecificProduct : null,
-      preferredPackSize
-    );
+    const bucketPlan =
+      safeCarpet === 0
+        ? { items: [], totalLitresPacked: 0 }
+        : computeEconomicalBucketPlan(
+            requiredLitres,
+            paintTier === 'specific' ? selectedSpecificProduct : null,
+            preferredPackSize
+          );
 
     const estDaysMin = Math.max(
       2,
@@ -699,7 +709,7 @@ export function CostCalculator({
 
           <hr className="border-[#E5E0D8]" />
 
-          {/* STEP 02 — HOME SIZE & CUSTOM AREA (Consistent 2.72x multiplier) */}
+          {/* STEP 02 — HOME SIZE & CUSTOM AREA (Consistent 3.9x multiplier) */}
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -713,20 +723,20 @@ export function CostCalculator({
               <span className="text-[11.5px] font-medium text-[#5F675E]">
                 {scope === 'ceiling'
                   ? '1.0× ceiling ratio'
-                  : '2.72× paintable wall ratio'}
+                  : `${CARPET_TO_WALL_RATIO}× paintable wall ratio`}
               </span>
             </div>
 
             <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
               {BHK_PRESETS.map((preset) => {
-                const active = !isCustomArea && carpetArea === preset.area;
+                const active = !isCustomArea && parsedArea === preset.area;
                 return (
                   <button
                     key={preset.id}
                     type="button"
                     onClick={() => {
                       setIsCustomArea(false);
-                      setCarpetArea(preset.area);
+                      setAreaInput(String(preset.area));
                     }}
                     className={`rounded-2xl border px-3 py-3 text-center transition-all cursor-pointer ${
                       active
@@ -781,14 +791,24 @@ export function CostCalculator({
                 <div className="flex items-center gap-2">
                   <input
                     id="calc-carpet-area"
-                    type="number"
-                    min={100}
-                    max={25000}
-                    step={10}
-                    value={carpetArea}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="e.g. 1200"
+                    value={areaInput}
                     onChange={(e) => {
+                      const digitsOnly = e.target.value.replace(/\D/g, '');
                       setIsCustomArea(true);
-                      setCarpetArea(Math.max(100, Number(e.target.value) || 100));
+                      setAreaInput(digitsOnly);
+                    }}
+                    onBlur={() => {
+                      const val = parseInt(areaInput, 10);
+                      if (areaInput === '' || Number.isNaN(val) || val < 100) {
+                        setAreaInput('100');
+                      } else if (val > 25000) {
+                        setAreaInput('25000');
+                      } else {
+                        setAreaInput(String(val));
+                      }
                     }}
                     className="w-28 rounded-xl border border-[#E5E0D8] bg-[#FFFFFF] px-3 py-1.5 text-right font-display text-sm font-bold text-[#222B23] focus:border-[#A8432E] focus:outline-none"
                   />
@@ -801,10 +821,10 @@ export function CostCalculator({
                 min={100}
                 max={4000}
                 step={25}
-                value={Math.min(4000, safeCarpet)}
+                value={Math.min(4000, Math.max(100, safeCarpet))}
                 onChange={(e) => {
                   setIsCustomArea(true);
-                  setCarpetArea(Number(e.target.value));
+                  setAreaInput(e.target.value);
                 }}
                 aria-label="Carpet Area Slider"
                 className="mt-3 h-1.5 w-full cursor-pointer accent-[#A8432E]"
@@ -816,7 +836,7 @@ export function CostCalculator({
                   <strong className="text-[#24362C]">
                     ~{paintableWallArea.toLocaleString('en-IN')} sq.ft
                   </strong>{' '}
-                  ({safeCarpet} × 2.72)
+                  ({safeCarpet} × {CARPET_TO_WALL_RATIO})
                 </span>
                 {scope === 'combo' && (
                   <span>

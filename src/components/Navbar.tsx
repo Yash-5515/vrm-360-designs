@@ -121,7 +121,7 @@ export function Navbar({
           : 'border-[#222B23]/8 bg-[#FFFDF8]/95'
       }`}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex min-h-[72px] md:min-h-[80px] max-w-[1320px] items-center justify-between gap-4 px-5 py-2 sm:px-8 lg:px-12">
         {/* Brand Wordmark + Uploaded VRM Logo */}
         <button
           type="button"
@@ -129,12 +129,12 @@ export function Navbar({
             setOpenDropdown(null);
             onNavigate('home');
           }}
-          className="flex shrink-0 items-center gap-2.5 text-left cursor-pointer group"
+          className="flex shrink-0 items-center gap-3 text-left cursor-pointer group"
         >
           <img
             src="./vrm-logo.png"
             alt="VRM 360 Designs logo"
-            className="h-10 w-10 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105"
+            className="h-12 w-12 md:h-14 md:w-14 shrink-0 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <div className="leading-none">
             <span className="font-display block text-[17px] font-bold tracking-[0.04em] text-[#222B23]">

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   Check,
@@ -12,8 +12,10 @@ import {
   Clock,
   Building2,
   Phone,
+  Pause,
+  Play,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   COLOUR_SWATCHES,
   COMPANY_INFO,
@@ -43,6 +45,11 @@ export function HomePage({
   onSelectService,
   onOpenQuoteWithLead,
 }: HomePageProps) {
+  const prefersReduced = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoReady, setIsVideoReady] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(() => !prefersReduced);
+
   const [activeSwatchId, setActiveSwatchId] = useState<string>('baked-clay');
   const activeSwatch =
     COLOUR_SWATCHES.find((s) => s.id === activeSwatchId) ?? COLOUR_SWATCHES[2];
@@ -57,6 +64,30 @@ export function HomePage({
   useEffect(() => {
     setLeadLocality(selectedCity === 'Jaipur' ? 'Jhotwara, Jaipur' : selectedCity);
   }, [selectedCity]);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.readyState >= 3) {
+      setIsVideoReady(true);
+    }
+    if (prefersReduced) {
+      vid.pause();
+      setIsVideoPlaying(false);
+    }
+  }, [prefersReduced]);
+
+  function toggleHeroVideo() {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      void vid.play();
+      setIsVideoPlaying(true);
+    } else {
+      vid.pause();
+      setIsVideoPlaying(false);
+    }
+  }
 
   function handleLeadSubmit(e: FormEvent) {
     e.preventDefault();
@@ -128,27 +159,47 @@ export function HomePage({
             </div>
           </motion.div>
 
-          {/* Right Photography Column */}
+          {/* Right Brand Video Column */}
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7"
           >
-            <div className="relative overflow-hidden rounded-2xl shadow-lg shadow-[#222B23]/6">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-[#1E2022] shadow-lg shadow-[#222B23]/8 lg:min-h-[420px]">
+              {/* Poster visual underneath until first video frame is ready */}
               <img
                 src="./images/hero-living.png"
-                alt="Sunlit Jaipur living room with arched terracotta matte accent wall"
-                style={{
-                  transform:
-                    'translate3d(0, calc(var(--lenis-scroll, 0px) * -0.035), 0) scale(1.04)',
-                }}
-                className="lenis-parallax aspect-[726/586] w-full object-cover will-change-transform"
+                alt="VRM 360 Designs Jaipur interior craftsmanship"
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
+
+              <video
+                ref={videoRef}
+                src="./hero-video.mp4"
+                poster="./images/hero-living.png"
+                autoPlay={!prefersReduced}
+                loop
+                muted
+                playsInline
+                preload="auto"
+                onCanPlay={() => setIsVideoReady(true)}
+                onLoadedData={() => setIsVideoReady(true)}
+                onPlay={() => setIsVideoPlaying(true)}
+                onPause={() => setIsVideoPlaying(false)}
+                className={`relative z-10 h-full w-full scale-[1.06] object-cover object-[50%_25%] transition-opacity duration-700 ${
+                  isVideoReady ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+
+              {/* Subtle bottom scrim for badge legibility */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
+
+              {/* Bottom-left Studio Pill */}
               <button
                 type="button"
                 onClick={() => {
-                  const el = document.getElementById('colour-studio');
+                  const el = document.getElementById('about');
                   if (!el) return;
                   const lenis = getLenis();
                   if (lenis) {
@@ -157,15 +208,28 @@ export function HomePage({
                     el.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
-                className="absolute bottom-4 left-4 rounded-xl bg-[#FFFDF8]/95 px-4 py-2.5 text-left shadow-md backdrop-blur-sm transition-transform hover:scale-[1.02] cursor-pointer"
+                className="absolute bottom-4 left-4 z-30 inline-flex items-center gap-2 rounded-full bg-[#FFFDF8]/92 px-3.5 py-2 text-[11px] font-semibold tracking-[0.12em] text-[#222B23] uppercase shadow-md backdrop-blur-md transition-transform hover:scale-[1.02] cursor-pointer"
               >
-                <div className="text-[10px] font-semibold tracking-[0.12em] text-[#5F675E] uppercase">
-                  Featured Finish
-                </div>
-                <div className="mt-0.5 flex items-center gap-2 text-[13px] font-semibold text-[#222B23]">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#BC795C]" />
-                  <span>Baked Clay · Matte</span>
-                </div>
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#A8432E] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#A8432E]" />
+                </span>
+                <span>VRM 360 Studio · Jaipur</span>
+              </button>
+
+              {/* Bottom-right Play / Pause Control */}
+              <button
+                type="button"
+                onClick={toggleHeroVideo}
+                aria-label={isVideoPlaying ? 'Pause brand video' : 'Play brand video'}
+                title={isVideoPlaying ? 'Pause video' : 'Play video'}
+                className="absolute bottom-4 right-4 z-30 rounded-full bg-[#1E2022]/60 p-2 text-white backdrop-blur-md transition-colors hover:bg-[#1E2022]/85 cursor-pointer"
+              >
+                {isVideoPlaying ? (
+                  <Pause className="h-4 w-4" />
+                ) : (
+                  <Play className="h-4 w-4 fill-current" />
+                )}
               </button>
             </div>
           </motion.div>

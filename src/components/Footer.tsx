@@ -13,11 +13,11 @@ export function Footer({ onNavigate, onScrollToAbout, onSelectService }: FooterP
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Summary */}
           <div className="lg:col-span-5">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <img
                 src="./VRM%20logo.png"
                 alt="VRM 360 Designs"
-                className="h-10 w-10 rounded-lg bg-[#FFFDF8] p-0.5 object-contain"
+                className="h-16 w-16 md:h-20 md:w-20 shrink-0 rounded-xl bg-white p-1 object-contain"
               />
               <span className="font-display text-lg font-semibold tracking-wide text-[#FFFDF8]">
                 VRM 360 Designs

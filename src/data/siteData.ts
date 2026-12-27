@@ -605,7 +605,7 @@ export const COMPANY_INFO = {
   city: 'Jaipur',
   state: 'Rajasthan',
   address:
-    '37-A, Vasudev Puri Colony, Shree Ram Nagar Road, Jhotwara, Jaipur - 302012, Rajasthan',
+    'Shree Ram Nagar Road, Jhotwara, Jaipur - 302012, Rajasthan',
   hours: 'Open Daily: 9:00 AM – 9:00 PM',
   gstin: '08AMWPY1064E3ZG',
   youtubeHandle: '@VRM360DESIGNS',
