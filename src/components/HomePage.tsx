@@ -626,7 +626,7 @@ export function HomePage({
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <a
-                  href={`tel:${COMPANY_INFO.whatsappNumber}`}
+                  href={`tel:+${COMPANY_INFO.whatsappNumber}`}
                   className="inline-flex items-center gap-2 rounded-xl border border-[#E5E0D8] bg-[#FFFDF8] px-4 py-3 text-[13.5px] font-semibold text-[#222B23] transition-colors hover:border-[#222B23]/30"
                 >
                   <Phone className="h-4 w-4 text-[#A8432E]" />

@@ -610,8 +610,8 @@ export const COMPANY_INFO = {
   gstin: '08AMWPY1064E3ZG',
   youtubeHandle: '@VRM360DESIGNS',
   youtubeUrl: 'https://www.youtube.com/@VRM360DESIGNS',
-  phoneDisplay: '+91 98290 00360',
-  whatsappNumber: '919829000360',
+  phoneDisplay: '+91 861 944 0109',
+  whatsappNumber: '918619440109',
   email: 'hello@vrm360designs.in',
   team: [
     {

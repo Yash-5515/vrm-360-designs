@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import type { BrandKey } from './data/paintsData';
-import type { PageView, ServiceCity } from './data/siteData';
+import { COMPANY_INFO, type PageView, type ServiceCity } from './data/siteData';
 import { getLenis, useLenis } from './hooks/useLenis';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { Navbar } from './components/Navbar';
@@ -319,6 +319,30 @@ export function App() {
         onSelectService={handleSelectService}
       />
 
+      {/* Minimal Floating WhatsApp CTA Pill */}
+      <a
+        href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
+          `Hi VRM 360 Designs, I'd like to enquire about painting/interior services in ${selectedCity}.`
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className="fixed bottom-5 right-5 z-40 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-[#FAF8F5]/15 bg-[#24362C] text-[#FAF8F5] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1C2A22] sm:w-auto sm:px-4"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          className="h-4 w-4 shrink-0"
+          aria-hidden="true"
+        >
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.82 14.01c-.25.69-1.45 1.32-2.01 1.41-.51.08-1.17.11-1.88-.12-.44-.14-.99-.32-1.7-.63-2.99-1.29-4.95-4.3-5.1-4.5-.15-.2-1.22-1.62-1.22-3.09s.77-2.19 1.04-2.49c.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.32.39-.45.52-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.87.94-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.08.13.08.73-.17 1.42Z" />
+        </svg>
+        <span className="hidden text-[13px] font-medium tracking-[0.01em] sm:inline">
+          WhatsApp
+        </span>
+      </a>
+
       {/* Quote Selection Toast */}
       <AnimatePresence>
         {toastMessage && (
@@ -326,7 +350,7 @@ export function App() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#24362C] px-4 py-3 text-xs font-medium text-[#FFFDF8] shadow-xl"
+            className="fixed bottom-20 right-5 z-50 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#24362C] px-4 py-3 text-xs font-medium text-[#FFFDF8] shadow-xl"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F4EDE0]" />
             <span>{toastMessage}</span>
